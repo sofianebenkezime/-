@@ -1,4 +1,4 @@
 window.APP_CONFIG = {
-  url: "nybsgrwvywdkbipzdocp.supabase.co",
+  url: "https://nybsgrwvywdkbipzdocp.supabase.co",
   anonKey: "sb_publishable_itx-gmQ1aOXzGZ3dlZOCRg_0-K7QBrM"
 };
