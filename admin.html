@@ -138,7 +138,7 @@ function arErr(e){
   if(/denied|row-level security|42501|permission/i.test(m)) return "هذا الحساب لا يملك صلاحية النشر. تأكد أن بريده مضاف في جدول admins.";
   if(/check constraint|23514/i.test(m)) return "أحد الحقول غير صالح (طول زائد أو رابط لا يبدأ بـ https://).";
   if(/Failed to fetch|NetworkError|network/i.test(m)) return "تعذر الاتصال بالإنترنت.";
-  return "حدث خطأ غير متوقع.";
+  return "حدث خطأ: "+((e&&e.message)||"غير معروف");
 }
 
 const cfg=window.APP_CONFIG||{};
@@ -151,7 +151,8 @@ function showLogin(){ $("loginBox").hidden=false; $("panel").hidden=true; $("log
 function showPanel(){ $("loginBox").hidden=true; $("panel").hidden=false; $("logout").hidden=false; resetItemForm(); resetNewsForm(); loadAll(); }
 
 (async()=>{
-  if(!(cfg.url&&cfg.anonKey&&window.supabase)){ showLogin(); msg("لم تُضبط إعدادات Supabase. راجع config.js وملف SETUP.md.","err"); return; }
+  if(!window.supabase){ showLogin(); msg("مكتبة Supabase لم تُحمَّل. تحقق من الإنترنت.","err"); return; }
+  if(!(cfg.url&&cfg.anonKey)){ showLogin(); msg("ملف conf.js لم يُحمَّل، أو أن url أو anonKey فيه فارغان.","err"); return; }
   sb=window.supabase.createClient(cfg.url,cfg.anonKey);
   try{
     const {data}=await sb.auth.getSession();
@@ -169,7 +170,7 @@ $("loginForm").addEventListener("submit",async e=>{
     const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
     if(error) throw error;
     $("password").value="";
-    if(!(await isAdmin())){ await sb.auth.signOut(); showLogin(); return msg("هذا الحساب ليس مشرفاً. أضف بريده إلى جدول admins.","err"); }
+    if(!(await isAdmin())){ await sb.auth.signOut(); showLogin(); return msg("الدخول صحيح لكن هذا البريد غير موجود في جدول admins. أضفه من Table Editor بحروف صغيرة، أو تأكد أن دالة is_admin أُنشئت (شغّل schema.sql).","err"); }
     showPanel();
   }catch(err){ msg(arErr(err),"err"); }
 });
